@@ -48,6 +48,28 @@ describe("createMarkdownRenderer", () => {
     expect(html).toContain("flowchart LR");
   });
 
+  it("renders classic and fenced Mermaid blocks on the same page", () => {
+    const markdown = [
+      "::: mermaid",
+      "graph LR",
+      "  Draft --> Review",
+      ":::",
+      "",
+      "```mermaid",
+      "flowchart LR",
+      "  Draft --> Review",
+      "```",
+    ].join("\n");
+
+    const container = document.createElement("div");
+    container.innerHTML = md.render(markdown);
+
+    expect(Array.from(container.querySelectorAll("pre.mermaid"), (block) => block.textContent?.trim())).toEqual([
+      "graph LR\n  Draft --> Review",
+      "flowchart LR\n  Draft --> Review",
+    ]);
+  });
+
   it("renders non-mermaid fences as ordinary code blocks", () => {
     const html = md.render("```ts\nconst x = 1;\n```");
     expect(html).toMatch(/<pre><code/);
